@@ -1,5 +1,5 @@
 use aoc_runner_derive::{aoc, aoc_generator};
-use cgmath::{InnerSpace, Vector2, vec2, vec3};
+use cgmath::{InnerSpace, vec2, vec3};
 use itertools::Itertools;
 use std::collections::{HashMap, HashSet};
 
@@ -166,7 +166,7 @@ fn solve_part2_internal(
     }
 
     let mut vec_1_2 = id_2_pos - id_1_pos;
-    let mut vec_2_3 = id_3_pos - id_2_pos;
+    let vec_2_3 = id_3_pos - id_2_pos;
     let cross = vec3(vec_1_2.x, vec_1_2.y, 0.0)
         .cross(vec3(vec_2_3.x, vec_2_3.y, 0.0))
         .z;
@@ -184,7 +184,6 @@ fn solve_part2_internal(
 
     if must_flip {
         vec_1_2.x *= -1.0;
-        vec_2_3.x *= -1.0;
     }
 
     let angle = vec_1_2.normalize().dot(target_1_2.normalize());

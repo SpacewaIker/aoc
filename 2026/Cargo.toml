@@ -8,6 +8,8 @@ aoc-runner = "0.3.0"
 aoc-runner-derive = "0.3.0"
 cgmath = "0.18.0"
 itertools = "0.15.0"
+petgraph = "0.8.3"
+winnow = "1.0.5"
 
 [dev-dependencies]
 rstest = "0.29.0"
