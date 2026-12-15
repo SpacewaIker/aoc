@@ -4,6 +4,8 @@ use std::collections::HashMap;
 use winnow::ascii::{alpha1, dec_int};
 use winnow::combinator::{alt, preceded, separated_pair};
 use winnow::{Parser, Result};
+use z3::Solver;
+use z3::ast::Real;
 
 type ParsedInput = HashMap<String, Vec<String>>;
 
@@ -93,7 +95,60 @@ fn solve_part1(input: &ParsedInput) -> String {
 
 #[aoc(day7, part2)]
 fn solve_part2(input: &ParsedInput) -> String {
-    todo!()
+    let mut labels = HashMap::new();
+    let solver = Solver::new();
+    let get = |m: &mut HashMap<String, (Real, Real)>, l: &str| {
+        if !m.contains_key(l) {
+            let x = format!("{l}_x");
+            let y = format!("{l}_y");
+            m.insert(l.to_owned(), (Real::fresh_const(&x), Real::fresh_const(&y)));
+        }
+        m[l].clone()
+    };
+
+    for (label, descriptions) in input {
+        let (label_x, label_y) = get(&mut labels, label);
+
+        for description in descriptions {
+            let description = parse_description(&mut description.as_ref()).unwrap();
+
+            match description {
+                Description::Position(x, y) => {
+                    solver.assert(label_x.eq(Real::from_rational(x as i64, 1)));
+                    solver.assert(label_y.eq(Real::from_rational(y as i64, 1)));
+                }
+                Description::Offset(other, x, y) => {
+                    let (other_x, other_y) = get(&mut labels, &other);
+
+                    solver.assert(label_x.eq(other_x + Real::from_rational(x as i64, 1)));
+                    solver.assert(label_y.eq(other_y + Real::from_rational(y as i64, 1)));
+                }
+                Description::Between(label1, label2) => {
+                    let (label1_x, label1_y) = get(&mut labels, &label1);
+                    let (label2_x, label2_y) = get(&mut labels, &label2);
+
+                    solver
+                        .assert(label_x.eq(label1_x * Real::from_rational(1, 2)
+                            + label2_x * Real::from_rational(1, 2)));
+                    solver
+                        .assert(label_y.eq(label1_y * Real::from_rational(1, 2)
+                            + label2_y * Real::from_rational(1, 2)));
+                }
+            }
+        }
+    }
+
+    let (x_x, x_y) = labels.get("X").unwrap();
+    let result = solver
+        .solutions([x_x, x_y], false)
+        .next()
+        .unwrap()
+        .into_iter()
+        .map(|i| i.as_rational().unwrap().0 as u32)
+        .collect::<Vec<_>>();
+    let x = result[0];
+    let y = result[1];
+    format!("{x},{y}")
 }
 
 #[cfg(test)]
@@ -145,6 +200,19 @@ C is between A and E";
 
         let parsed = input_generator(input);
         let expected = "2,0";
+
+        assert_eq!(solve_part2(&parsed), expected);
+    }
+
+    #[test]
+    fn test_day7_part2_2() {
+        let input = "A is at 0,0
+B is at 10,0
+X is between A and B
+Y is between C and D";
+
+        let parsed = input_generator(input);
+        let expected = "5,0";
 
         assert_eq!(solve_part2(&parsed), expected);
     }

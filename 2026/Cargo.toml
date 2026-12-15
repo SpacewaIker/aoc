@@ -10,6 +10,7 @@ cgmath = "0.18.0"
 itertools = "0.15.0"
 petgraph = "0.8.3"
 winnow = "1.0.5"
+z3 = { version = "0.25.0", features = ["gh-release"] }
 
 [dev-dependencies]
 rstest = "0.29.0"
